@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function dono(uid) { return request.auth != null && request.auth.uid == uid; }
+    function texto(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function ficha(d) {
+      return d.keys().hasAll(['titulo', 'grupo', 'diaSemana', 'exercicios'])
+        && d.keys().hasOnly(['titulo', 'grupo', 'diaSemana', 'exercicios'])
+        && texto(d.titulo, 80) && texto(d.grupo, 80)
+        && d.diaSemana is int && d.diaSemana >= 1 && d.diaSemana <= 7
+        && d.exercicios is list && d.exercicios.size() <= 60;
+    }
+    function refeicao(d) {
+      return d.keys().hasAll(['tipo', 'horario', 'alimentos'])
+        && d.keys().hasOnly(['tipo', 'horario', 'alimentos'])
+        && d.tipo in ['Café da manhã', 'Almoço', 'Lanche', 'Jantar', 'Outra']
+        && d.horario is timestamp && texto(d.alimentos, 1000);
+    }
+    match /usuarios/{uid}/fichas/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && ficha(request.resource.data);
+    }
+    match /usuarios/{uid}/refeicoes/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && refeicao(request.resource.data);
+    }
+  }
+}
