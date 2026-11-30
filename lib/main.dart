@@ -1,9 +1,19 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'firebase_options.dart';
 import 'utils/tema.dart';
 import 'views/auth/acesso_view.dart';
 
-void main() => runApp(const TreinoEmDiaApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  runApp(const TreinoEmDiaApp());
+}
 
 class TreinoEmDiaApp extends StatelessWidget {
   const TreinoEmDiaApp({super.key});
