@@ -18,6 +18,7 @@ void main() {
     expect(find.text('Olá, Alex!'), findsOneWidget);
     await tester.tap(find.text('Treinos'));
     await tester.pumpAndSettle();
-    expect(find.text('Em desenvolvimento'), findsOneWidget);
+    expect(find.text('Meus treinos'), findsOneWidget);
+    expect(find.text('Nenhuma ficha cadastrada.'), findsOneWidget);
   });
 }
