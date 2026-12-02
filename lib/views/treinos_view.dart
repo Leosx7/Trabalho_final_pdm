@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../controllers/rotina_controller.dart';
 import '../models/ficha.dart';
+import '../controllers/detalhes_rotina_controller.dart';
 import '../services/rotina_service.dart';
 import 'components/componentes.dart';
 import 'components/estado_dados.dart';
@@ -20,24 +21,29 @@ class _TreinosViewState extends State<TreinosView> {
   Future<void> formulario([Ficha? ficha]) async {
     final titulo = TextEditingController(text: ficha?.titulo ?? '');
     final grupo = TextEditingController(text: ficha?.grupo ?? '');
+    final objetivo = TextEditingController(text: ficha?.objetivo ?? '');
+    final minutos = TextEditingController(text: (ficha?.minutos ?? 0) == 0 ? '' : ficha!.minutos.toString());
     var dia = ficha?.diaSemana ?? DateTime.now().weekday;
     try {
       await abrirFormulario(context, titulo: ficha == null ? 'Nova ficha' : 'Editar ficha',
         campos: (atualizar) => Column(mainAxisSize: MainAxisSize.min, children: [
           CampoRotina(controller: titulo, rotulo: 'Título (ex.: Treino A)', validar: RotinaController.texto),
           CampoRotina(controller: grupo, rotulo: 'Grupo muscular', validar: RotinaController.texto),
+          CampoRotina(controller: objetivo, rotulo: 'Objetivo (opcional)', validar: (v) => DetalhesRotinaController.textoOpcional(v, max: 80)),
+          CampoRotina(controller: minutos, rotulo: 'Duração estimada (min)', teclado: TextInputType.number,
+            validar: (v) => DetalhesRotinaController.inteiro(v, min: 1, max: 600, opcional: true)),
           DropdownButtonFormField<int>(initialValue: dia, isExpanded: true,
             decoration: const InputDecoration(labelText: 'Dia da semana'),
             items: List.generate(7, (i) => DropdownMenuItem(value: i + 1, child: Text(RotinaController.dias[i]))),
             onChanged: (v) { if (v != null) atualizar(() => dia = v); }),
         ]), salvar: () async {
           if (ficha == null) {
-            await service.criarFicha(titulo.text.trim(), grupo.text.trim(), dia);
+            await service.criarFicha(titulo.text.trim(), grupo.text.trim(), dia, objetivo: objetivo.text.trim(), minutos: int.tryParse(minutos.text.trim()) ?? 0);
           } else {
-            await service.editarFicha(ficha.id, titulo.text.trim(), grupo.text.trim(), dia);
+            await service.editarFicha(ficha.id, titulo.text.trim(), grupo.text.trim(), dia, objetivo: objetivo.text.trim(), minutos: int.tryParse(minutos.text.trim()) ?? 0);
           }
         });
-    } finally { titulo.dispose(); grupo.dispose(); }
+    } finally { titulo.dispose(); grupo.dispose(); objetivo.dispose(); minutos.dispose(); }
   }
 
   @override
@@ -51,7 +57,7 @@ class _TreinosViewState extends State<TreinosView> {
           for (final ficha in lista) Card(child: ListTile(
             leading: const Icon(Icons.fitness_center),
             title: Text(ficha.titulo, style: const TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: Text('${ficha.grupo}\n${RotinaController.dias[ficha.diaSemana - 1]} • ${ficha.exercicios.length} exercícios'),
+            subtitle: Text('${ficha.grupo}\n${RotinaController.dias[ficha.diaSemana - 1]} • ${ficha.exercicios.length} exercícios${ficha.objetivo.isEmpty ? '' : '\nObjetivo: ${ficha.objetivo}'}'),
             isThreeLine: true,
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FichaView(uid: widget.uid, fichaId: ficha.id))),
             trailing: PopupMenuButton<String>(tooltip: 'Opções da ficha',
