@@ -1,10 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'firebase_options.dart';
 import 'services/auth_service.dart';
+import 'services/mapa_service.dart';
 import 'utils/tema.dart';
 import 'views/auth/acesso_view.dart';
 import 'views/principal_view.dart';
@@ -17,6 +19,8 @@ Future<void> main() async {
       const host = String.fromEnvironment('FIREBASE_EMULATOR_HOST', defaultValue: '127.0.0.1');
       await FirebaseAuth.instance.useAuthEmulator(host, 9099);
       FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+      FirebaseFunctions.instanceFor(region: MapaService.regiao)
+          .useFunctionsEmulator(host, 5001);
     }
     runApp(const TreinoEmDiaApp());
   } catch (_) {
