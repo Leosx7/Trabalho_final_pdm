@@ -15,10 +15,20 @@ class MapaServiceException implements Exception {
 
 class MapaService implements ServicoMapa {
   static const regiao = 'us-central1';
-  final FirebaseFunctions _functions;
+  final Future<Object?> Function(String, Map<String, dynamic>) _transporte;
 
-  MapaService({FirebaseFunctions? functions})
-      : _functions = functions ?? FirebaseFunctions.instanceFor(region: regiao);
+  MapaService({
+    FirebaseFunctions? functions,
+    Future<Object?> Function(String, Map<String, dynamic>)? chamar,
+  }) : assert(functions == null || chamar == null),
+       _transporte = chamar ?? ((nome, argumentos) async {
+         final instancia = functions ?? FirebaseFunctions.instanceFor(region: regiao);
+         final resposta = await instancia.httpsCallable(
+           nome,
+           options: HttpsCallableOptions(timeout: const Duration(seconds: 35)),
+         ).call<dynamic>(argumentos);
+         return resposta.data;
+       });
 
   static Map<String, double> _coord(LatLng ponto) => {
     'lat': ponto.latitude,
@@ -29,11 +39,7 @@ class MapaService implements ServicoMapa {
     String nome, Map<String, dynamic> argumentos,
   ) async {
     try {
-      final resposta = await _functions.httpsCallable(
-        nome,
-        options: HttpsCallableOptions(timeout: const Duration(seconds: 35)),
-      ).call<dynamic>(argumentos);
-      final dados = resposta.data;
+      final dados = await _transporte(nome, argumentos);
       if (dados is! Map) {
         throw const MapaServiceException('Resposta de mapas inválida.');
       }
