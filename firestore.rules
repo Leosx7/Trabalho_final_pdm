@@ -33,6 +33,10 @@ service cloud.firestore {
         && opcional(d.anotacao,500) && d.series is list
         && d.series.size() > 0 && d.series.size() <= d.seriesMeta;
     }
+    // Contadores de mapas: acesso exclusivo pelo Admin SDK.
+    match /_limitesMapa/{documento} {
+      allow read, write: if false;
+    }
     match /usuarios/{uid}/fichas/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && ficha(request.resource.data);
