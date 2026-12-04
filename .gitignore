@@ -43,3 +43,17 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Configurações locais e credenciais
+.env
+.env.*
+!.env.example
+/android/local.properties
+/ios/Flutter/MapsKeys.xcconfig
+/web/maps_config.js
+/functions/node_modules/
+/functions/.secret*
+!/functions/.secret.local.example
+*.service-account.json
+**/serviceAccountKey.json
+**/service-account.json

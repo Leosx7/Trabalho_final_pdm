@@ -33,6 +33,42 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
+  <!-- Configuração opcional, ignorada pelo Git. Sem chave, Flutter inicia normalmente. -->
+  <script src="maps_config.js"></script>
+  <script>
+    (() => {
+      const iniciarFlutter = () => {
+        const script = document.createElement('script');
+        script.src = 'flutter_bootstrap.js';
+        script.async = true;
+        document.body.appendChild(script);
+      };
+      const chave = window.treinoMapsApiKey;
+      if (typeof chave !== 'string' || !/^[A-Za-z0-9_-]{20,150}$/.test(chave)) {
+        iniciarFlutter();
+        return;
+      }
+      let iniciado = false;
+      let timeout;
+      const concluir = () => {
+        if (iniciado) return;
+        iniciado = true;
+        clearTimeout(timeout);
+        iniciarFlutter();
+      };
+      window.treinoMapsLoaded = concluir;
+      const url = new URL('https://maps.googleapis.com/maps/api/js');
+      url.searchParams.set('key', chave);
+      url.searchParams.set('v', 'weekly');
+      url.searchParams.set('loading', 'async');
+      url.searchParams.set('callback', 'treinoMapsLoaded');
+      const script = document.createElement('script');
+      script.src = url.href;
+      script.async = true;
+      script.onerror = concluir;
+      timeout = setTimeout(concluir, 15000);
+      document.head.appendChild(script);
+    })();
+  </script>
 </body>
 </html>

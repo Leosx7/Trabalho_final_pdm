@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -6,6 +8,11 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val mapsLocalProperties = Properties()
+rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use {
+    mapsLocalProperties.load(it)
 }
 
 android {
@@ -27,7 +34,8 @@ android {
         applicationId = "com.example.treino_em_dia"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = maxOf(flutter.minSdkVersion, 24)
+        manifestPlaceholders["MAPS_API_KEY"] = mapsLocalProperties.getProperty("MAPS_API_KEY", "")
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
