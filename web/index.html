@@ -33,42 +33,51 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <!-- Configuração opcional, ignorada pelo Git. Sem chave, Flutter inicia normalmente. -->
-  <script src="maps_config.js"></script>
+  <!-- O Flutter solicita o SDK apenas quando a aba de mapas é habilitada. -->
   <script>
     (() => {
-      const iniciarFlutter = () => {
-        const script = document.createElement('script');
-        script.src = 'flutter_bootstrap.js';
-        script.async = true;
-        document.body.appendChild(script);
+      let carregamento;
+      window.treinoCarregarMaps = () => {
+        if (carregamento) return carregamento;
+        carregamento = new Promise((resolve) => {
+          const config = document.createElement('script');
+          config.src = 'maps_config.js';
+          let concluido = false;
+          let timeout;
+          const concluir = (ok) => {
+            if (concluido) return;
+            concluido = true;
+            clearTimeout(timeout);
+            resolve(ok);
+          };
+          config.onerror = () => concluir(false);
+          config.onload = () => {
+            if (concluido) return;
+            const chave = window.treinoMapsApiKey;
+            if (typeof chave !== 'string' || !/^[A-Za-z0-9_-]{20,150}$/.test(chave)) {
+              concluir(false);
+              return;
+            }
+            window.treinoMapsLoaded = () => concluir(Boolean(window.google?.maps?.Map));
+            window.gm_authFailure = () => concluir(false);
+            const url = new URL('https://maps.googleapis.com/maps/api/js');
+            url.searchParams.set('key', chave);
+            url.searchParams.set('v', 'weekly');
+            url.searchParams.set('loading', 'async');
+            url.searchParams.set('callback', 'treinoMapsLoaded');
+            const script = document.createElement('script');
+            script.src = url.href;
+            script.async = true;
+            script.onerror = () => concluir(false);
+            document.head.appendChild(script);
+          };
+          timeout = setTimeout(() => concluir(false), 15000);
+          document.head.appendChild(config);
+        });
+        return carregamento;
       };
-      const chave = window.treinoMapsApiKey;
-      if (typeof chave !== 'string' || !/^[A-Za-z0-9_-]{20,150}$/.test(chave)) {
-        iniciarFlutter();
-        return;
-      }
-      let iniciado = false;
-      let timeout;
-      const concluir = () => {
-        if (iniciado) return;
-        iniciado = true;
-        clearTimeout(timeout);
-        iniciarFlutter();
-      };
-      window.treinoMapsLoaded = concluir;
-      const url = new URL('https://maps.googleapis.com/maps/api/js');
-      url.searchParams.set('key', chave);
-      url.searchParams.set('v', 'weekly');
-      url.searchParams.set('loading', 'async');
-      url.searchParams.set('callback', 'treinoMapsLoaded');
-      const script = document.createElement('script');
-      script.src = url.href;
-      script.async = true;
-      script.onerror = concluir;
-      timeout = setTimeout(concluir, 15000);
-      document.head.appendChild(script);
     })();
   </script>
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

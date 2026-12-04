@@ -159,7 +159,7 @@ class MapaController extends ChangeNotifier {
     }
   }
 
-  Future<void> calcularRota() async {
+  Future<void> calcularRota({ServicoMapa? servicoSimulado}) async {
     if (_descartado || _calculando) return;
     _invalidarRota();
     final origem = _origem;
@@ -174,7 +174,7 @@ class MapaController extends ChangeNotifier {
     _calculando = true;
     notifyListeners();
     try {
-      final rota = await _service.calcularRota(origem, destino.posicao, modo);
+      final rota = await (servicoSimulado ?? _service).calcularRota(origem, destino.posicao, modo);
       if (!_descartado && versao == _versaoRota) _rota = rota;
     } catch (erro) {
       if (!_descartado && versao == _versaoRota) _erroRota = _mensagem(erro);
