@@ -17,6 +17,9 @@ class MapaServiceMobile implements ServicoMapa {
   static final _placesUri =
       Uri.https('places.googleapis.com', '/v1/places:searchText');
 
+  static final _routesUri =
+      Uri.https('routes.googleapis.com', '/directions/v2:computeRoutes');
+
   final MapsConfig config;
   final PlataformaMapaMobile plataforma;
   final http.Client client;
@@ -177,6 +180,59 @@ class MapaServiceMobile implements ServicoMapa {
     ModoTransporte modo,
   ) async {
     validarPontosRota(origem, destino);
-    throw const MapaServiceException('Consulta de rotas ainda não implementada.');
+    final dados = await _consultar(
+      _routesUri,
+      'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline',
+      {
+        'origin': _waypoint(origem),
+        'destination': _waypoint(destino),
+        'travelMode': modo.codigo,
+        if (modo == ModoTransporte.carro)
+          'routingPreference': 'TRAFFIC_UNAWARE',
+        'computeAlternativeRoutes': false,
+        'polylineQuality': 'OVERVIEW',
+        'polylineEncoding': 'ENCODED_POLYLINE',
+        'languageCode': 'pt-BR',
+        'units': 'METRIC',
+      },
+    );
+    final rotas = dados['routes'];
+    if ((!dados.containsKey('routes')) ||
+        (rotas is List && rotas.isEmpty)) {
+      throw const MapaServiceException('Nenhuma rota encontrada.');
+    }
+    try {
+      if (rotas is! List || rotas.first is! Map<String, dynamic>) {
+        throw const FormatException('Rota inválida.');
+      }
+      final rota = rotas.first as Map<String, dynamic>;
+      final distancia = rota['distanceMeters'] ?? 0;
+      final duracao = rota['duration'];
+      final polyline = rota['polyline'];
+      if (distancia is! int ||
+          distancia < 0 ||
+          distancia > 2147483647 ||
+          duracao is! String ||
+          polyline is! Map<String, dynamic> ||
+          polyline['encodedPolyline'] is! String) {
+        throw const FormatException('Rota inválida.');
+      }
+      return Rota(
+        pontos: Rota.decodificarPolyline(polyline['encodedPolyline'] as String),
+        distanciaMetros: distancia,
+        duracaoSegundos: Rota.decodificarDuracao(duracao),
+        simulado: false,
+      );
+    } on FormatException {
+      throw const MapaServiceException('Resposta de mapas inválida.');
+    }
   }
+  static Map<String, dynamic> _waypoint(CoordenadaMapa ponto) => {
+    'location': {
+      'latLng': {
+        'latitude': ponto.latitude,
+        'longitude': ponto.longitude,
+      },
+    },
+  };
 }
