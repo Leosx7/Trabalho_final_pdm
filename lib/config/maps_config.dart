@@ -1,6 +1,7 @@
 /// Configuração de cliente. Estes valores NÃO são segredos de servidor.
 class MapsConfig {
   static const androidPackage = 'com.example.treino_em_dia';
+  static const iosBundle = 'com.example.treinoEmDia';
 
   final bool demonstracao;
   final bool mapsConfigurado;
