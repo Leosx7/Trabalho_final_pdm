@@ -33,6 +33,9 @@ service cloud.firestore {
         && opcional(d.anotacao,500) && d.series is list
         && d.series.size() > 0 && d.series.size() <= d.seriesMeta;
     }
+    // Negação explícita para caminhos não autorizados, inclusive mapas.
+    // As permissões específicas abaixo são as únicas exceções.
+    match /{document=**} { allow read, write: if false; }
     match /usuarios/{uid}/fichas/{id} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid) && ficha(request.resource.data);

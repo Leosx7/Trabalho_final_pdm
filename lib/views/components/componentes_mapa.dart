@@ -11,7 +11,7 @@ class AvisoMapa extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
-    child: Text(mensagem),
+    child: Semantics(liveRegion: true, child: Text(mensagem)),
   );
 }
 
@@ -39,7 +39,7 @@ class ResumoRota extends StatelessWidget {
   Widget build(BuildContext context) {
     final km = (rota.distanciaMetros / 1000).toStringAsFixed(2).replaceAll('.', ',');
     final minutos = (rota.duracaoSegundos / 60).ceil();
-    return Card(
+    return Semantics(liveRegion: true, child: Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -48,7 +48,7 @@ class ResumoRota extends StatelessWidget {
           Text('Duração estimada: $minutos min'),
         ]),
       ),
-    );
+    ));
   }
 }
 

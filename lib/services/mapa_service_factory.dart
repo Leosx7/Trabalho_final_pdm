@@ -6,6 +6,8 @@ import '../models/coordenada_mapa.dart';
 import '../models/local_academia.dart';
 import '../models/rota.dart';
 import 'mapa_service.dart';
+import 'limite_mapas.dart';
+import 'mapa_service_limitado.dart';
 import 'mapa_service_mobile.dart';
 import 'mapa_service_mock.dart';
 import 'mapa_service_web.dart';
@@ -25,6 +27,7 @@ class SessaoServicoMapa {
 
 SessaoServicoMapa criarServicoMapa({
   MapsConfig config = const MapsConfig.fromEnvironment(),
+  String uid = '',
 }) {
   if (config.demonstracao) {
     return SessaoServicoMapa(const MapaServiceMock());
@@ -34,8 +37,21 @@ SessaoServicoMapa criarServicoMapa({
       'Serviço de mapas não configurado.',
     ));
   }
+  if (uid.trim().isEmpty) {
+    return SessaoServicoMapa(const _Indisponivel('Entre na conta para consultar mapas.'));
+  }
+  SessaoServicoMapa limitar(ServicoMapa interno, {VoidCallback? fechar}) {
+    final limitado = MapaServiceLimitado(
+      interno: interno,
+      limite: LimiteMapas(uid: uid, armazenamento: PreferenciasLimiteMapa()),
+    );
+    return SessaoServicoMapa(limitado, fechar: () {
+      limitado.dispose();
+      fechar?.call();
+    });
+  }
   if (kIsWeb) {
-    return SessaoServicoMapa(MapaServiceWeb(
+    return limitar(MapaServiceWeb(
       config: config,
       gateway: criarMapsWebGateway(),
     ));
@@ -57,7 +73,7 @@ SessaoServicoMapa criarServicoMapa({
     ));
   }
   final client = http.Client();
-  return SessaoServicoMapa(
+  return limitar(
     MapaServiceMobile(config: config, plataforma: plataforma, client: client),
     fechar: client.close,
   );

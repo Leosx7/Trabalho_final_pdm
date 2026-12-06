@@ -14,8 +14,10 @@ import 'components/componentes_mapa.dart';
 
 class MapaView extends StatefulWidget {
   final MapsConfig config;
+  final String uid;
   const MapaView({
     super.key,
+    this.uid = '',
     this.config = const MapsConfig.fromEnvironment(),
   });
 
@@ -35,17 +37,22 @@ class _MapaViewState extends State<MapaView> {
       defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS;
   bool get _habilitado => widget.config.demonstracao ||
-      (widget.config.permitirConsultasReais && _suportado);
+      (widget.config.permitirConsultasReais && _suportado &&
+       widget.uid.trim().isNotEmpty &&
+       (kIsWeb || (defaultTargetPlatform == TargetPlatform.android
+           ? widget.config.androidConfigurado : widget.config.iosConfigurado)));
 
   @override
   void initState() {
     super.initState();
-    _sessao = criarServicoMapa(config: widget.config);
+    _sessao = criarServicoMapa(config: widget.config, uid: widget.uid);
     _c = MapaController(
       service: _sessao.service,
-      localizar: const LocalizacaoService().obterAtual,
+      localizar: widget.config.demonstracao
+          ? () async => MapaController.centroInicial
+          : const LocalizacaoService().obterAtual,
     );
-    if (widget.config.permitirConsultasReais && _suportado) _carregar();
+    if (!widget.config.demonstracao && _habilitado) _carregar();
   }
 
   Future<void> _carregar() async {
@@ -119,7 +126,7 @@ class _MapaViewState extends State<MapaView> {
         borderRadius: BorderRadius.circular(12),
         child: GoogleMap(
           initialCameraPosition: CameraPosition(target: _latLng(_c.centro), zoom: 13),
-          onMapCreated: (controller) => _mapa = controller,
+          onMapCreated: (controller) { if (mounted) _mapa = controller; },
           onCameraMove: (pos) => _c.atualizarCentro(_coordenada(pos.target)),
           onTap: (ponto) => _c.definirOrigem(_coordenada(ponto)),
           myLocationEnabled: false,
@@ -156,6 +163,8 @@ class _MapaViewState extends State<MapaView> {
             const AvisoMapa('Modo demonstração: locais e rotas fictícios, sem consultas de mapas ou GPS.'),
           if (!_habilitado)
             const AvisoMapa('Mapas não configurados ou indisponíveis nesta plataforma.'),
+          if (_habilitado && !widget.config.demonstracao)
+            const AvisoMapa('Limites locais por conta: 30 buscas e 20 rotas por dia (UTC). Consultas reais enviam dados ao Google Maps.'),
           if (_erroMapa != null) AvisoMapa(_erroMapa!),
           _painelMapa(),
           const SizedBox(height: 12),
@@ -202,7 +211,7 @@ class _MapaViewState extends State<MapaView> {
             icon: const Icon(Icons.search),
             label: Text(_c.buscando ? 'Buscando...' : 'Buscar'),
           ),
-          if (_c.buscando) const LinearProgressIndicator(),
+          if (_c.buscando) const LinearProgressIndicator(semanticsLabel: 'Buscando locais'),
           if (_c.erroBusca != null) AvisoMapa(_c.erroBusca!),
           if (_c.resultado != null && _c.resultado!.locais.isEmpty)
             const Text('Nenhum local encontrado.'),
@@ -240,7 +249,7 @@ class _MapaViewState extends State<MapaView> {
             icon: const Icon(Icons.route),
             label: Text(_c.calculando ? 'Calculando...' : 'Calcular rota'),
           ),
-          if (_c.calculando) const LinearProgressIndicator(),
+          if (_c.calculando) const LinearProgressIndicator(semanticsLabel: 'Calculando rota'),
           if (_c.erroRota != null) AvisoMapa(_c.erroRota!),
           if (_c.rota != null) ResumoRota(rota: _c.rota!),
         ],
@@ -253,7 +262,8 @@ class _MapaViewState extends State<MapaView> {
     _texto.dispose();
     _c.dispose();
     _sessao.dispose();
-    _mapa?.dispose();
+    // GoogleMap é proprietário do controller e realiza seu descarte.
+    _mapa = null;
     super.dispose();
   }
 }

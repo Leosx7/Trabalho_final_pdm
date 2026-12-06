@@ -28,7 +28,7 @@ class _PrincipalViewState extends State<PrincipalView> {
   Widget build(BuildContext context) {
     final paginas = [
       InicioView(uid: widget.uid, nome: widget.nome, abrirAba: abrirAba),
-      TreinosView(uid: widget.uid), RefeicoesView(uid: widget.uid), const MapaView(),
+      TreinosView(uid: widget.uid), RefeicoesView(uid: widget.uid), MapaView(uid: widget.uid, key: ValueKey(widget.uid)),
     ];
     return Scaffold(
       appBar: AppBar(title: const Text('treino em dia', style: TextStyle(fontWeight: FontWeight.bold)),
