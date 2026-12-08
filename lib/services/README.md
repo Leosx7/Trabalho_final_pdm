@@ -1,6 +1,3 @@
-# Serviços — a implementar
+# Serviços da etapa 2
 
-- Etapa 2: serviço Firebase Authentication (login, cadastro, Google, recuperação de senha) e repositórios Firestore por usuário.
-- Etapa 3: serviço de busca de academias/endereços e cálculo de rotas da Google Maps Platform.
-
-Nenhum serviço falso foi criado. Não há credenciais no projeto. A demonstração não deve permanecer acessível a dados reais na versão final.
+AuthService usa Firebase Authentication. RotinaService usa Cloud Firestore com coleções por UID. A publicação das regras e habilitação dos provedores são necessárias. Consulte docs/ETAPA_2.md.

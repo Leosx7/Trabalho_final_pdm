@@ -1,0 +1,3 @@
+// Copie para MapsKeys.xcconfig quando a integração iOS estiver disponível.
+// Use apenas a chave do Maps SDK for iOS, restrita ao bundle ID.
+GOOGLE_MAPS_API_KEY =

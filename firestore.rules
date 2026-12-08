@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function dono(uid) { return request.auth != null && request.auth.uid == uid; }
+    function texto(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function opcional(v, max) { return v is string && v.size() <= max; }
+    function inteiro(v, min, max) { return v is int && v >= min && v <= max; }
+    function ficha(d) {
+      return d.keys().hasAll(['titulo','grupo','diaSemana','exercicios'])
+        && d.keys().hasOnly(['titulo','grupo','diaSemana','exercicios','objetivo','minutos'])
+        && texto(d.titulo,80) && texto(d.grupo,80) && inteiro(d.diaSemana,1,7)
+        && d.exercicios is list && d.exercicios.size() <= 60
+        && opcional(d.get('objetivo',''),80) && inteiro(d.get('minutos',0),0,600);
+    }
+    function refeicao(d) {
+      return d.keys().hasAll(['tipo','horario','alimentos'])
+        && d.keys().hasOnly(['tipo','horario','alimentos','observacoes','aguaMl','calorias','consumida','itens'])
+        && d.tipo in ['Café da manhã','Almoço','Lanche','Jantar','Outra']
+        && d.horario is timestamp && texto(d.alimentos,1000)
+        && opcional(d.get('observacoes',''),500)
+        && inteiro(d.get('aguaMl',0),0,10000)
+        && (d.get('calorias',null) == null || inteiro(d.calorias,0,10000))
+        && d.get('consumida',true) is bool
+        && d.get('itens',[]) is list && d.get('itens',[]).size() <= 30;
+    }
+    function sessao(d) {
+      return d.keys().hasAll(['fichaId','exercicioId','nome','dataMs','seriesMeta','repsMeta','cargaMeta','tecnicaOk','anotacao','series'])
+        && d.keys().hasOnly(['fichaId','exercicioId','nome','dataMs','seriesMeta','repsMeta','cargaMeta','tecnicaOk','anotacao','series'])
+        && texto(d.fichaId,150) && texto(d.exercicioId,150) && texto(d.nome,80)
+        && d.dataMs is int && d.dataMs > 0 && inteiro(d.seriesMeta,1,1000)
+        && inteiro(d.repsMeta,1,1000) && d.cargaMeta is number
+        && d.cargaMeta >= 0 && d.cargaMeta <= 2000 && d.tecnicaOk is bool
+        && opcional(d.anotacao,500) && d.series is list
+        && d.series.size() > 0 && d.series.size() <= d.seriesMeta;
+    }
+    // Negação explícita para caminhos não autorizados, inclusive mapas.
+    // As permissões específicas abaixo são as únicas exceções.
+    match /{document=**} { allow read, write: if false; }
+    match /usuarios/{uid}/fichas/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && ficha(request.resource.data);
+    }
+    match /usuarios/{uid}/refeicoes/{id} {
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid) && refeicao(request.resource.data);
+    }
+    match /usuarios/{uid}/sessoesExercicio/{id} {
+      allow read, delete: if dono(uid);
+      allow create: if dono(uid) && sessao(request.resource.data);
+      allow update: if false;
+    }
+  }
+}
