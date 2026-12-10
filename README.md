@@ -1,120 +1,273 @@
-# Treino em Dia — etapa 1/3
+# Treino em Dia
 
-IFPI · Programação para Dispositivos Móveis
+Aplicativo desenvolvido em Flutter para gerenciamento de treinos, acompanhamento da evolução física, registro de refeições e localização de academias.
 
-Equipe: Paulo Gabriel, Isaac Borges e Leonardo José.
+Projeto acadêmico desenvolvido para a disciplina de Programação para Dispositivos Móveis do Instituto Federal do Piauí (IFPI).
 
-Esta é a base inicial para o trabalho em grupo (aproximadamente 30% do escopo, uma estimativa de divisão de esforço, não uma medição objetiva). Segue o protótipo `Prototipo_Treino_em_Dia.pdf`, páginas 3, 4, 6 e 7, e o documento de requisitos do trabalho final. Não é a entrega completa.
+## Funcionalidades
 
-## O que já foi desenvolvido
+### Autenticação
 
-- Tema verde e componentes reutilizáveis, inspirados no protótipo.
-- Formulários de login, cadastro e recuperação de senha, com validação local de campos, campos de senha ocultos e navegação.
-- Botão de Google demonstrativo, sem conexão com provedor.
-- Prévia da Home com treino de exemplo (Alex, Costas e bíceps, 3 exercícios), data atual e atalhos para Treinos e Refeições.
-- Navegação inferior com Início, Treinos, Refeições e Mapa. As três últimas abas são pontos de extensão, identificados como em desenvolvimento.
-- Estrutura MVC e dois arquivos de testes iniciais.
+- Cadastro de usuários.
+- Login com e-mail e senha.
+- Autenticação com conta Google.
+- Recuperação de senha.
+- Gerenciamento de sessão e logout.
 
-**Atenção:** o login NÃO está conectado a um serviço de autenticação. O cadastro não cria conta, a recuperação não envia e-mail, e o botão Google não autentica. O botão “Visualizar protótipo sem login” abre somente dados fictícios. Não inserir credenciais reais nesta prévia. O banco de dados, CRUD e mapas foram deixados para os colegas.
+### Treinos
 
-## Executar no Ubuntu ou Windows
+- Criação, edição e exclusão de fichas de treino.
+- Organização dos treinos por dia da semana.
+- Gerenciamento de exercícios, séries, repetições e cargas.
+- Temporizador de descanso entre séries.
+- Registro da execução dos exercícios.
+- Histórico de desempenho.
+- Sugestões de progressão de carga mediante confirmação do usuário.
 
-É necessário ter o SDK Flutter instalado. As pastas Android, iOS, Web, Linux, macOS e Windows estão presentes no repositório, adaptadas dos modelos oficiais do Flutter 3.38.5. Não é necessário criar outro projeto.
+### Refeições
+
+- Diário alimentar.
+- Cadastro, edição e exclusão de refeições.
+- Registro de alimentos, quantidades e consumo de água.
+- Registro manual de calorias.
+- Controle de refeições planejadas e consumidas.
+- Resumo diário de consumo.
+
+### Mapas
+
+- Integração com Google Maps.
+- Busca de academias e endereços.
+- Obtenção da localização atual mediante permissão.
+- Definição de origem e destino.
+- Cálculo de rotas a pé e de carro.
+- Exibição de distância e duração estimada.
+- Modo demonstração com dados simulados.
+
+## Tecnologias utilizadas
+
+| Tecnologia              | Finalidade                                        |
+| ----------------------- | ------------------------------------------------- |
+| Flutter                 | Desenvolvimento da interface                      |
+| Dart                    | Linguagem de programação                          |
+| Firebase Authentication | Autenticação de usuários                          |
+| Cloud Firestore         | Armazenamento de dados                            |
+| Google Sign-In          | Autenticação com Google                           |
+| Google Maps             | Renderização de mapas                             |
+| Places API              | Busca de academias e endereços                    |
+| Routes API              | Cálculo de rotas                                  |
+| Geolocator              | Localização do dispositivo                        |
+| Shared Preferences      | Armazenamento de preferências e contadores locais |
+| Flutter Test            | Testes automatizados                              |
+
+## Arquitetura
+
+O projeto utiliza uma estrutura baseada no padrão MVC (Model-View-Controller), com separação entre interface, modelos de dados, controladores e serviços externos.
+
+A integração com Firebase e os serviços de mapas é realizada diretamente pelo aplicativo, sem necessidade de um backend próprio em Node.js ou Cloud Functions.
+
+## Estrutura do projeto
+
+```text
+Trabalho_final_pdm/
+├── android/
+├── ios/
+├── web/
+├── docs/
+├── lib/
+│   ├── config/
+│   ├── controllers/
+│   ├── models/
+│   ├── services/
+│   ├── utils/
+│   ├── views/
+│   │   ├── auth/
+│   │   └── components/
+│   ├── firebase_options.dart
+│   └── main.dart
+├── test/
+├── .env.example
+├── firebase.json
+├── firestore.rules
+├── pubspec.yaml
+├── pubspec.lock
+└── README.md
+```
+
+## Pré-requisitos
+
+- Git.
+- Flutter SDK 3.44.0 ou superior.
+- Dart SDK 3.13.0 ou superior, inferior à versão 4.0.
+- Android SDK e JDK 17 para execução no Android.
+- Chrome para execução Web.
+- macOS e Xcode para compilação no iOS.
+- Projeto Firebase configurado.
+- Chaves do Google Maps Platform para consultas reais.
+
+## Instalação e execução
+
+Clone o repositório:
 
 ```bash
 git clone https://github.com/Leosx7/Trabalho_final_pdm.git
 cd Trabalho_final_pdm
+```
+
+Instale as dependências:
+
+```bash
 flutter pub get
+```
+
+Verifique o ambiente:
+
+```bash
+flutter doctor
+```
+
+### Executar no navegador
+
+```bash
+flutter run -d chrome --web-port=9100
+```
+
+### Executar no Android
+
+Liste os dispositivos disponíveis:
+
+```bash
+flutter devices
+```
+
+Execute o aplicativo:
+
+```bash
+flutter run -d ID_DO_DISPOSITIVO
+```
+
+## Configuração do Firebase
+
+Para utilizar um projeto Firebase próprio, configure:
+
+- Firebase Authentication.
+- Provedores de autenticação por e-mail/senha e Google.
+- Cloud Firestore.
+- Aplicações correspondentes às plataformas utilizadas.
+- Certificados SHA-1 e SHA-256 para autenticação Google no Android.
+- Regras de segurança disponíveis em `firestore.rules`.
+
+Utilize o FlutterFire CLI para gerar as configurações correspondentes ao seu projeto Firebase.
+
+## Configuração do Google Maps
+
+Habilite as APIs necessárias no Google Cloud Console:
+
+- Maps SDK for Android.
+- Maps SDK for iOS.
+- Maps JavaScript API.
+- Places API (New).
+- Routes API.
+
+Habilite somente os serviços necessários às plataformas utilizadas.
+
+### Arquivos de configuração
+
+| Arquivo                         | Finalidade                                                    |
+| ------------------------------- | ------------------------------------------------------------- |
+| `.env`                          | Chaves dos serviços de busca e rotas para dispositivos móveis |
+| `android/local.properties`      | Chave de renderização Android                                 |
+| `ios/Flutter/MapsKeys.xcconfig` | Chave de renderização iOS                                     |
+| `web/maps_config.js`            | Chave da integração Web                                       |
+
+Utilize os arquivos de exemplo disponíveis no repositório como referência.
+
+### Parâmetros de execução do Google Maps
+
+| Parâmetro | Finalidade |
+| --- | --- |
+| `MAPS_CONFIGURED=true` | Habilita a utilização dos serviços reais de mapas |
+| `MAPS_CONFIGURED=false` | Desabilita as consultas reais |
+| `MAPS_DEMO=true` | Ativa o modo demonstração com dados fictícios |
+| `MAPS_DEMO=false` | Desativa o modo demonstração |
+
+Para utilizar os serviços reais do Google Maps, configure explicitamente `MAPS_CONFIGURED=true` e `MAPS_DEMO=false`.
+
+O modo demonstração tem prioridade sobre a configuração de consultas reais. Portanto, `MAPS_DEMO=true` impede consultas reais mesmo quando `MAPS_CONFIGURED=true`.
+
+### Execução com mapas reais no Android
+
+```bash
+flutter run -d ID_DO_DISPOSITIVO --dart-define=MAPS_CONFIGURED=true --dart-define=MAPS_DEMO=false --dart-define-from-file=.env
+```
+
+### Execução com mapas reais na Web
+
+```bash
+flutter run -d chrome --web-port=9100 --dart-define=MAPS_CONFIGURED=true --dart-define=MAPS_DEMO=false
+```
+
+### Modo demonstração (opcional)
+
+O módulo de mapas pode ser utilizado com locais e rotas fictícios, sem realizar consultas às APIs do Google Maps.
+
+```bash
+flutter run -d chrome --web-port=9100 --dart-define=MAPS_CONFIGURED=false --dart-define=MAPS_DEMO=true
+```
+
+O modo demonstração dos mapas não desativa a autenticação Firebase.
+
+## Segurança
+
+- Separação dos registros de cada usuário pelo UID de autenticação.
+- Regras de acesso ao Cloud Firestore.
+- Validação de dados e formulários.
+- Solicitação de permissão para acesso à localização.
+- Limites locais de consultas ao módulo de mapas.
+- Configuração de chaves por plataforma.
+
+As chaves de APIs utilizadas pelo cliente são extraíveis. Devem possuir restrições de aplicação, serviços autorizados e cotas configuradas no Google Cloud.
+
+Os limites locais de consultas não substituem os controles de segurança e cotas do provedor.
+
+Não versione senhas, credenciais administrativas ou arquivos locais contendo chaves.
+
+## Testes
+
+Execute a análise estática do código:
+
+```bash
 flutter analyze
+```
+
+Execute os testes automatizados:
+
+```bash
 flutter test
-flutter run -d web-server --web-hostname=127.0.0.1 --web-port=9100
 ```
 
-Abra `http://localhost:9100` após iniciar o servidor. Se a porta estiver ocupada, escolha outra. Para Android, consulte `flutter devices` e execute `flutter run -d ID_DO_DISPOSITIVO`. Android precisa do SDK Android e JDK compatíveis. iOS/macOS requerem macOS e Xcode; Windows e Linux requerem as ferramentas de compilação de cada plataforma. O SDK prepara os arquivos locais e gerados, como configurações de plugins e Gradle wrapper. O identificador provisório é `com.example.treino_em_dia` no Android/Linux e `com.example.treinoEmDia` no iOS/macOS; alinhar com o Firebase antes da integração. O `pubspec.lock` será gerado por `flutter pub get` e deve ser versionado pela equipe.
+O projeto possui testes relacionados a:
 
-No app, toque em **Visualizar protótipo sem login** para navegar pela Home. Use apenas dados fictícios para testar os formulários.
+- Validação de formulários.
+- Treinos e refeições.
+- Serviços de localização.
+- Busca de locais e cálculo de rotas.
+- Controladores e componentes de interface.
+- Limites locais de consultas de mapas.
 
-## Estrutura e responsabilidades
+## Documentação
 
-```text
-lib/
-  main.dart                         # MaterialApp, idioma, tema e tela inicial
-  models/
-    resumo_treino.dart              # modelo mínimo do treino da Home
-  controllers/
-    acesso_controller.dart          # validação local dos formulários
-  views/
-    auth/
-      acesso_view.dart              # login
-      cadastro_view.dart            # criar conta
-      recuperacao_view.dart         # recuperação de senha
-    components/
-      componentes.dart              # campos, marca e layout reutilizáveis
-    principal_view.dart             # navegação inferior
-    inicio_view.dart                # dashboard e atalhos
-    treinos_view.dart               # ponto de extensão da etapa 2
-    refeicoes_view.dart             # ponto de extensão da etapa 2
-    mapa_view.dart                  # ponto de extensão da etapa 3
-  services/
-    README.md                       # plano dos serviços ainda não integrados
-  utils/
-    tema.dart                       # cores e estilo geral
-    formatadores.dart               # formatação da data
-test/
-    acesso_controller_test.dart
-    widget_test.dart
-```
+A documentação complementar está disponível no diretório `docs/`:
 
-## Divisão sugerida (ajustável pela equipe)
+- [Etapa 2 — Firebase e gerenciamento de dados](docs/ETAPA_2.md)
+- [Melhorias de treinos e refeições](docs/MELHORIAS_ETAPA_2.md)
+- [Etapa 3 — Integração com mapas](docs/ETAPA_3_DART.md)
 
-### Etapa 1 — Leonardo José (30%) — base entregue
+## Equipe
 
-Revisar e testar a estrutura visual e a navegação. Entender as classes e os formulários. Não apresentar as integrações pendentes como concluídas.
+- Paulo Gabriel
+- Isaac Borges
+- Leonardo José
 
-### Etapa 2 — Paulo Gabriel (35%) — dados e funções
+**Instituição:** Instituto Federal do Piauí (IFPI).
 
-- Configurar Firebase para Android/iOS e, se desejado, web; adicionar dependências e configuração do SDK FlutterFire.
-- Implementar Firebase Authentication com e-mail/senha, cadastro, recuperação e Google. Substituir os TODOs das três views de autenticação por chamadas ao serviço, com tratamento de erros e estados de carregamento.
-- Proteger a navegação usando o estado de autenticação; remover a entrada de demonstração da versão final e implementar logout real.
-- Criar modelos de usuário, ficha, exercício e refeição. Usar Cloud Firestore para registros por usuário e regras de acesso restritas ao UID autenticado.
-- Implementar `TreinosView` e telas de ficha, detalhes e novo exercício com nome, séries, repetições e carga. Incluir criar, consultar, editar e excluir registros.
-- Implementar `RefeicoesView` e tela de registro manual com tipo, horário e alimentos/observações, incluindo CRUD. Sem cálculos nutricionais, conforme protótipo.
-- Substituir os dados fictícios da Home pelo nome e treino do usuário autenticado.
-
-### Etapa 3 — Isaac Borges (35%) — mapa e qualidade
-
-- Implementar `MapaView` com a API oficial do Google Maps para Flutter, marcadores, busca de academias/endereços e cálculo/exibição de rotas. A busca e rotas precisam de serviços adicionais da plataforma, como Places e Routes API, conforme o protótipo.
-- Configurar chaves da API com restrições apropriadas, permissões de localização e mensagens de erro. Não publicar credenciais privadas; evitar expor chaves de serviços de backend no app.
-- Testar segurança das regras de acesso do Firestore em conjunto com a etapa 2; verificar desempenho, estados de carregamento, acessibilidade e compatibilidade Android/iOS.
-- Completar testes unitários e de integração e documentação técnica final.
-
-As etapas 2 e 3 podem ser trabalhadas paralelamente em branches separadas. Preservem os nomes `TreinosView`, `RefeicoesView` e `MapaView`, ou atualizem os imports e construtores em `principal_view.dart`. A Home hoje chama `abrirAba(1)` para o treino e `abrirAba(2)` para refeições. Ao integrar dados, ajustem o card de treino para abrir a ficha específica.
-
-## Guia rápido para entender o código
-
-| Trecho | Para que serve |
-|---|---|
-| `main()` e `runApp()` | Iniciam o aplicativo. |
-| `MaterialApp` | Define tema, idioma e primeira tela. |
-| `StatefulWidget` | Guarda estado mutável (aba selecionada, formulários). |
-| `TextEditingController` | Lê o conteúdo dos campos. |
-| `Form` e `GlobalKey<FormState>` | Permitem validar os campos antes de executar uma ação. |
-| `AcessoController` | Centraliza as funções de validação. |
-| `dispose()` | Libera os controladores quando a tela deixa de existir. |
-| `Navigator.push/pop` | Abre e fecha páginas de cadastro, recuperação e prévia. |
-| `NavigationBar` e `setState` | Alteram a aba selecionada. |
-| `IndexedStack` | Mantém as páginas das abas na árvore enquanto troca a página visível. |
-| `ResumoTreino` | Guarda os dados do card de treino da Home. |
-
-## Checklist de continuidade
-
-- [ ] Executar `flutter pub get`, `flutter analyze` e `flutter test` no computador da equipe.
-- [ ] Testar formulários e navegação da etapa 1 em tela pequena e no navegador.
-- [ ] Conectar autenticação e Firestore com regras seguras.
-- [ ] Implementar CRUD de fichas, exercícios e refeições.
-- [ ] Integrar Google Maps, busca de endereço e rotas.
-- [ ] Remover modo de demonstração da versão autenticada.
-- [ ] Testar Android e iOS, acessibilidade, segurança e integração.
-- [ ] Concluir documentação técnica.
-
-**Estado de verificação:** os arquivos foram revisados estruturalmente, mas o SDK Flutter/Dart não está disponível no ambiente onde este ZIP foi criado. Não houve compilação nem execução dos testes. A equipe deve executar os comandos de verificação antes de continuar. Os formulários, tema e Home são aproximações do protótipo, não uma reprodução pixel a pixel.
+**Disciplina:** Programação para Dispositivos Móveis.
