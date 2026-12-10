@@ -12,7 +12,20 @@
           "package_name": "com.example.treino_em_dia"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "730141761316-dp470fte7np0rj6shmuhgmb7ggght8o4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.treino_em_dia",
+            "certificate_hash": "905d14db8b02b2888bd3d67023ec50fffd971fd8"
+          }
+        },
+        {
+          "client_id": "730141761316-tmor1clddbt6tqub3rib3q5pekfh50bl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyB4MC3yBUOAO8s4lYrlRiMP_hA6xulobSs"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "730141761316-tmor1clddbt6tqub3rib3q5pekfh50bl.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "730141761316-03i619ap9ek23b6ccq02blo1r4c3832d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.treinoEmDia"
+              }
+            }
+          ]
         }
       }
     }
